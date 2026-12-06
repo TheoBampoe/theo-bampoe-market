@@ -132,7 +132,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;backgroun
 .crumbs a{text-decoration:none}
 
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
-select,input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],input[type=url],textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+select,input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],input[type=url],input[type=date],textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 textarea{min-height:96px;resize:vertical}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem}
 label.f small{font-weight:400;color:var(--muted)}
@@ -303,3 +303,42 @@ body.sheet-open{overflow:hidden}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 }
 @media (display-mode: standalone){ footer .foot-bottom a{display:none} }
+
+/* ---------- Video Studio and Lessons ---------- */
+.check{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--kgreen)}
+.vareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.varea{position:relative;overflow:hidden;text-align:left;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit}
+.varea span{font-size:.8rem;color:var(--muted)}
+.varea i{position:absolute;left:0;bottom:0;height:4px;background:var(--c)}
+.varea.on{background:var(--surface-2);border-color:var(--c);box-shadow:var(--shadow)}
+.vlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vrow{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.vrow:first-child{border-top:0}
+.vrow.open{background:var(--surface-2)}
+.vnum{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-align:right}
+.vt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vt b{font-weight:600;overflow-wrap:anywhere}
+.vt small{font-size:.8rem}
+.vact{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+.vact .vstat{width:auto}
+.vstat{font:inherit;font-size:.85rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.vstat.s1{border-color:#7C3AED}.vstat.s2{border-color:#2563EB}.vstat.s3{border-color:var(--warn)}.vstat.s4{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
+.veditor{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;padding:6px 0 4px}
+.vtoday{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.vtoday li{line-height:1.5}
+.vweek{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.vweek div{display:flex;flex-direction:column;gap:4px;font-size:.88rem;background:var(--surface-2);padding:10px;border-radius:10px}
+.vplayer{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:18px}
+.lcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+.lcard img,.lph{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.lph{display:grid;place-items:center;font-size:2rem;color:#fff;background:var(--c)}
+.lcard .cat-label{align-self:flex-start}
+details summary{cursor:pointer;font-weight:600}
+@media (max-width:600px){
+  .vrow{grid-template-columns:30px 1fr}
+  .vact{grid-column:1/-1;justify-content:flex-start}
+  .vact .vstat{flex:1}
+}

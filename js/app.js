@@ -237,7 +237,7 @@ function viewProduct(id){
   const related = visibleProducts().filter(x => x.id !== p.id && ((p.subs||[]).some(sid => inSub(x, sid)) || x.cat === p.cat)).sort((a, b) => ((b.subs||[]).some(sid => inSub(p, sid)) - (a.subs||[]).some(sid => inSub(p, sid))) || availFirst(a, b)).slice(0,4);
   const soon = p.status === "soon";
   return `<div class="wrap pgrid">
-    <div>${cover(p, true)}</div>
+    <div class="stack" style="gap:14px">${cover(p, true)}${p.videoUrl ? `<div><p class="eyebrow" style="margin-bottom:6px">Watch a preview</p>${videoPlayer(p.videoUrl, p.title)}</div>` : ""}${opUnlocked ? `<button class="btn btn-line btn-sm" data-act="pquick" data-id="${esc(p.id)}">Edit this product</button>` : ""}</div>
     <div class="pinfo">
       <div class="crumbs muted"><a href="#home">Home</a> / <a href="#cat-${esc(c.id)}">${esc(c.name)}</a></div>
       <div class="row"><span class="cat-label" style="--c:${c.color}">${esc(c.name)}</span><span class="tag">${esc(p.type)}</span>${p.partner?`<span class="tag partner">Sold by ${esc(p.partner)}</span>`:""}${soon?`<span class="tag soon">Coming soon</span>`:""}</div>
@@ -456,8 +456,8 @@ function viewOperator(){
     <label class="f">PIN<input type="password" id="opPin" name="pin" inputmode="numeric" required autocomplete="current-password"></label>
     <button class="btn btn-gold" type="submit">Unlock</button>
     <p class="muted" style="font-size:.82rem">First time? The PIN is 1234. Change it in Settings.</p></form></section>`;
-  const tabs = [["overview","Overview"],["trends","Trends & Learning"],["orders","Orders"],["leads","Leads"],["enquiries","Enquiries"],["products","Products"],["categories","Categories"],["partners","Partners"],["settings","Settings"],["data","Publish & app"]];
-  const body = { overview:opOverview, trends:opTrends, orders:opOrders, leads:opLeads, enquiries:opEnquiries, products:opProducts, categories:opCategories, partners:opPartners, settings:opSettings, data:opData }[opTab]();
+  const tabs = [["overview","Overview"],["studio","Video Studio"],["trends","Trends & Learning"],["orders","Orders"],["leads","Leads"],["enquiries","Enquiries"],["products","Products"],["categories","Categories"],["partners","Partners"],["settings","Settings"],["data","Publish & app"]];
+  const body = { overview:opOverview, studio:opStudio, trends:opTrends, orders:opOrders, leads:opLeads, enquiries:opEnquiries, products:opProducts, categories:opCategories, partners:opPartners, settings:opSettings, data:opData }[opTab]();
   return `<div class="wrap"><div class="op-head"><div><p class="eyebrow">Chief Operator</p><h1 style="font-size:2rem">${esc(S.settings.storeName)} console</h1></div><div class="row">${isOwnerDevice() ? `<span class="pill paid">Owner device</span>${S.custom ? `<button class="btn btn-gold btn-sm" data-act="publish" ${ownerBusy==="publish"?"disabled":""}>${ownerBusy==="publish"?"Publishing…":"Publish changes"}</button>` : ""}<button class="btn btn-line btn-sm" data-act="syncinbox">Sync inbox</button>` : `<button class="btn btn-line btn-sm" data-act="optab" data-v="data">Connect owner backend</button>`}<button class="btn btn-line btn-sm" data-act="lock">Lock console</button></div></div>
     <div class="tabs" style="margin-bottom:20px">${tabs.map(([v,l]) => `<button class="tab ${v===opTab?"on":""}" data-act="optab" data-v="${v}">${l}</button>`).join("")}</div>
     ${body}</div>`;
@@ -526,6 +526,7 @@ function opProducts(){
       <label class="f full">What's included (optional)<small>One item per line. Leave empty to use the default list for the format.</small><textarea id="prIncl" name="incl">${esc((p.includes||[]).join("\n"))}</textarea></label>
       <label class="f">Sold by partner<select id="prPartner" name="partner">${partnerOpts.map(x => `<option value="${esc(x)}" ${x===p.partner?"selected":""}>${x?esc(x):"Me (no partner)"}</option>`).join("")}</select></label>
       <label class="f">Delivery link<small>Google Drive, Dropbox or app link you send after payment</small><input type="text" id="prLink" name="link" value="${esc(p.deliveryLink||"")}" placeholder="https://"></label>
+      <label class="f">Preview video link<small>Optional. A YouTube, Google Drive or Vimeo link shown free on the product page</small><input type="text" id="prVideo" name="video" value="${esc(p.videoUrl||"")}" placeholder="https://youtu.be/…"></label>
       <label class="f">Also show in<small>Other category ids, separated by commas (e.g. apps, mentorship)</small><input type="text" id="prAlso" name="also" value="${esc((p.also||[]).join(", "))}"></label>
       <label class="f full">Topics<small>Topic ids, separated by commas. Available: ${S.categories.filter(c => c.id === p.cat || (p.also||[]).includes(c.id)).flatMap(c => subsOf(c).map(x => x[0] + " (" + x[1] + ")")).join(", ") || "none"}</small><input type="text" id="prSubs" name="subs" value="${esc((p.subs||[]).join(", "))}"></label>
       <label class="f">Built from<small>Which of your websites this product comes from (optional)</small><input type="text" id="prSource" name="source" value="${esc(p.source||"")}"></label>

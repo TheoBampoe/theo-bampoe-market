@@ -2,9 +2,9 @@
    Network first: when online, people always get the newest version you pushed.
    When offline, the last version they opened still works.
    Bump VERSION whenever you change the list of files below. */
-const VERSION = "tbm-2026.12.04";
-const CORE = ["./", "index.html", "app.css?v=2026.12.04", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
-  ...["config","catalog","app","trends","mock","owner","main"].map(n => `js/${n}.js?v=2026.12.04`)];
+const VERSION = "tbm-2026.12.06";
+const CORE = ["./", "index.html", "app.css?v=2026.12.06", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+  ...["config","catalog","app","trends","mock","owner","studio","main","videos"].map(n => `js/${n}.js?v=2026.12.06`)];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

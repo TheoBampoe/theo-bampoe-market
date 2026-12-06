@@ -29,6 +29,8 @@ No framework and no build step: plain HTML, CSS and JavaScript, served as static
 | `js/app.js` | State (`S`, `load`, `save`), helpers, components (`card`, `cover`), shop views, operator console tabs, AI assistant |
 | `js/trends.js` | Trending page, research snapshot (`OPPS`), Learning Lab |
 | `js/mock.js` | Free USMLE Step 1 mock (`MOCK_Q`) and the Leads tab |
+| `js/videos.js` | `VIDEO_PLAN`: 1,000+ video topics per area (generated; loaded only when needed) |
+| `js/studio.js` | Video Studio console tab (edit topics, status, video links, timetable, CSV, backup) and public `#lessons` pages |
 | `js/owner.js` | Owner backend calls, live catalog, inbox sync, Publish & app tab, install prompt, phone More sheet, service worker registration |
 | `js/main.js` | Router (`render`), `updateChrome`, all click/change/submit handlers, start-up |
 | `sw.js` | Offline support, network first |
@@ -36,7 +38,7 @@ No framework and no build step: plain HTML, CSS and JavaScript, served as static
 | `backend/Code.gs` | Owner backend (not served; Theo pastes it into Apps Script) |
 | `tests/smoke.py` | End-to-end test with a fake backend |
 
-Scripts are classic scripts sharing one global scope, loaded in the order in `index.html`. A name defined
+Load order: config, catalog, app, trends, mock, owner, studio, main. Scripts are classic scripts sharing one global scope, loaded in the order in `index.html`. A name defined
 in an earlier file can be used by a later one. Do not convert to modules or add a bundler unless asked.
 
 ## Patterns to follow
@@ -61,7 +63,8 @@ in an earlier file can be used by a later one. Do not convert to modules or add 
 ## Every change: checklist
 
 1. Make the change.
-2. Bump the version string `2026.12.04` everywhere it appears (`index.html` query strings and `sw.js`)
+2. Bump the version string `2026.12.06` everywhere it appears (`index.html` query strings, `sw.js` and
+   `STUDIO_VER` in `js/studio.js`)
    to today's date, e.g. `2027.01.15`, so phones fetch the new files.
 3. Run `node --check` on each changed `.js` file, then `python3 tests/smoke.py` (needs Playwright + Chromium).
    Add a check to `tests/smoke.py` for any new journey.
@@ -74,4 +77,14 @@ in an earlier file can be used by a later one. Do not convert to modules or add 
 
 Add new requests here as they come, and tick them when shipped.
 
+- [x] Video plan of 1,000+ topics per area, editable Video Studio with timetable, and free video lessons (Dec 2026)
+- [x] Preview video on product pages (`videoUrl` field)
 - [ ] (Theo will add more features)
+
+## Video Studio data
+
+Theo's edits live in `S.studio` on his device (`localStorage` key `tbm_studio_v1`): `edits[id]` holds
+`t` (renamed title), `s` (status), `u` (video link), `n` (notes), `f` (free preview), `d` (deleted);
+`adds` holds his own topics; `tt` the timetable. Ids are `area:slug(group):slug(topic)`, so do not rename
+groups or topics in `js/videos.js` casually: that orphans his edits. Add new topics instead. Free-preview
+Published videos are sent as `catalog.lessons` when he presses Publish changes.

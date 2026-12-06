@@ -1,5 +1,5 @@
 /* Router, event handlers and start-up.
-   Part of Theo Bampoe Market. Scripts load in this order: config.js, catalog.js, app.js, trends.js, mock.js, main.js.
+   Part of Theo Bampoe Market. Scripts load in this order: config.js, catalog.js, app.js, trends.js, mock.js, owner.js, studio.js, main.js.
    They share one global scope, so names defined in an earlier file can be used in a later one. */
 /* =================== ROUTER =================== */
 function render(){
@@ -22,6 +22,8 @@ function render(){
   else if (h === "search") html = viewSearch();
   else if (h === "about") html = viewAbout();
   else if (h === "operator") html = viewOperator();
+  else if (h === "lessons") html = viewLessons();
+  else if (h.startsWith("lesson-")) html = viewLesson(h.slice(7));
   else html = viewNotFound();
   $("#app").innerHTML = html;
   if (h !== lastRoute && h.startsWith("p-") && prod(h.slice(2))) track("v", h.slice(2));
@@ -41,7 +43,7 @@ function updateChrome(){
   $("#footGrid").innerHTML = `<div class="stack" style="gap:8px"><b style="font-family:var(--f-display);font-size:1.2rem">${esc(s.storeName)}</b><p class="muted" style="font-size:.92rem">${esc(s.tagline)}</p><p style="font-size:.9rem">WhatsApp: <b>${esc(s.whatsapp)}</b><br>Email: <b>${esc(s.email)}</b></p></div>
     <div><h4>Study</h4>${S.categories.filter(c => c.group === "study").map(c => `<a href="#cat-${esc(c.id)}">${esc(c.name)}</a>`).join("")}</div>
     <div><h4>Life</h4>${S.categories.filter(c => !c.group || c.group === "life").map(c => `<a href="#cat-${esc(c.id)}">${esc(c.name)}</a>`).join("")}</div>
-    <div><h4>Impact</h4>${S.categories.filter(c => c.group === "impact").map(c => `<a href="#cat-${esc(c.id)}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:14px">Market</h4><a href="#free-mock">Free Step 1 mock</a><a href="#trending">Trending</a><a href="#get-involved">Get involved</a><a href="#partners">Sell with us</a><a href="#about">About & refunds</a><a href="#cart">Cart</a><a href="#search">Search</a></div>`;
+    <div><h4>Impact</h4>${S.categories.filter(c => c.group === "impact").map(c => `<a href="#cat-${esc(c.id)}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:14px">Market</h4><a href="#lessons">Free video lessons</a><a href="#free-mock">Free Step 1 mock</a><a href="#trending">Trending</a><a href="#get-involved">Get involved</a><a href="#partners">Sell with us</a><a href="#about">About & refunds</a><a href="#cart">Cart</a><a href="#search">Search</a></div>`;
 }
 
 /* =================== EVENTS =================== */
@@ -50,7 +52,7 @@ document.addEventListener("click", e => {
   const a = el.dataset.act, id = el.dataset.id, v = el.dataset.v;
   if (el.tagName === "SELECT") return;
   if (el.tagName === "INPUT" && a !== "lcheck") return;
-  if (el.tagName === "SELECT") return;
+  if (a.startsWith("st-") || a.startsWith("ls-")) { studioClick(a, id, v, el); return; }
   if (a === "add") { if (!S.cart.includes(id)) S.cart.push(id); track("c", id); toast("Added to cart"); render(); }
   else if (a === "buy") { if (!S.cart.includes(id)) S.cart.push(id); track("c", id); location.hash = "#checkout"; }
   else if (a === "remove") { S.cart = S.cart.filter(x => x !== id); save(); render(); }
@@ -85,6 +87,7 @@ document.addEventListener("click", e => {
   else if (a === "closemore") { moreOpen = false; renderMore(); }
   else if (a === "padd") { editProductId = "new"; render(); }
   else if (a === "pedit") { editProductId = id; render(); }
+  else if (a === "pquick") { opTab = "products"; editProductId = id; location.hash = "#operator"; }
   else if (a === "pcancel") { editProductId = null; productPrefill = null; render(); }
   else if (a === "pdel") {
     if (confirmDelete !== "p:" + id) { confirmDelete = "p:" + id; el.textContent = "Tap again to delete"; return; }
@@ -111,6 +114,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
+  if (studioChange(el)) return;
   if (el.id === "catSort") { catSort = el.value; render(); }
   else if (el.id === "opCatFilter") { opCatFilter = el.value; render(); }
   else if (el.id === "oppSort") { oppSort = el.value; render(); }
@@ -125,6 +129,7 @@ document.addEventListener("submit", e => {
   const f = e.target.closest("[data-form]"); if (!f) return;
   e.preventDefault();
   const kind = f.dataset.form, d = Object.fromEntries(new FormData(f).entries());
+  if (kind.startsWith("st-")) { studioSubmit(kind, d, f); return; }
   if (kind === "search") { searchQ = d.q || ""; if (location.hash === "#search") render(); else location.hash = "#search"; }
   else if (kind === "checkout") {
     const items = S.cart.map(prod).filter(Boolean);
@@ -152,7 +157,7 @@ document.addEventListener("submit", e => {
   else if (kind === "pin") { if (d.pin === String(S.settings.pin)) { opUnlocked = true; opTab = "overview"; render(); syncInbox(true); } else toast("That PIN is incorrect. Try again."); }
   else if (kind === "product") {
     const incl = (d.incl || "").split("\n").map(x => x.trim()).filter(Boolean);
-    const data = { title: d.title.trim(), cat: d.cat, type: d.type, price: Number(d.price), status: d.status, short: d.short.trim(), long: (d.long||"").trim(), includes: incl, partner: d.partner || "", deliveryLink: d.link || "", featured: !!d.featured, also: (d.also||"").split(",").map(x => x.trim()).filter(Boolean), subs: (d.subs||"").split(",").map(x => x.trim()).filter(Boolean), source: (d.source||"").trim() };
+    const data = { title: d.title.trim(), cat: d.cat, type: d.type, price: Number(d.price), status: d.status, short: d.short.trim(), long: (d.long||"").trim(), includes: incl, partner: d.partner || "", deliveryLink: d.link || "", videoUrl: (d.video || "").trim(), featured: !!d.featured, also: (d.also||"").split(",").map(x => x.trim()).filter(Boolean), subs: (d.subs||"").split(",").map(x => x.trim()).filter(Boolean), source: (d.source||"").trim() };
     if (editProductId === "new") {
       let id = slug(data.title); while (prod(id)) id += "-2";
       S.products.unshift({ id, ...data });

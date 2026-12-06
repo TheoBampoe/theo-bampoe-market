@@ -41,6 +41,7 @@ function applyCatalog(c){
   if (!c || !Array.isArray(c.products) || !Array.isArray(c.categories)) return false;
   S.categories = c.categories; S.products = c.products;
   if (c.settings) S.settings = Object.assign({}, DEFAULT_SETTINGS, c.settings, { pin: S.settings.pin });
+  if (Array.isArray(c.lessons)) S.lessons = c.lessons;
   S.catalogVersion = c.version || 0; S.catalogUpdated = c.updated || "";
   return true;
 }
@@ -71,8 +72,10 @@ async function publishCatalog(){
   ownerBusy = "publish"; render();
   try {
     const settings = { ...S.settings }; delete settings.pin;
-    const d = await api("publishCatalog", { key: ownerKey(), catalog: { categories: S.categories, products: S.products, settings } });
-    const c = { categories: S.categories, products: S.products, settings, version: d.version, updated: d.updated };
+    const lessons = publicLessons();
+    const d = await api("publishCatalog", { key: ownerKey(), catalog: { categories: S.categories, products: S.products, settings, lessons } });
+    const c = { categories: S.categories, products: S.products, settings, lessons, version: d.version, updated: d.updated };
+    S.lessons = lessons;
     try { localStorage.setItem(CATALOG_CACHE, JSON.stringify(c)); } catch(e) {}
     S.catalogVersion = d.version; S.catalogUpdated = d.updated; S.custom = false; save();
     toast(`Published version ${d.version}. Visitors see it next time they open the app.`);
@@ -157,7 +160,7 @@ function renderMore(focus){
   if (!moreOpen) return;
   const how = isIOS() ? "In Safari, tap the Share button, then <b>Add to Home Screen</b>." : installEvt ? "Tap <b>Install</b> below." : "Open the browser menu ⋮ and choose <b>Install app</b> or <b>Add to Home screen</b>.";
   el.querySelector(".sheet-body").innerHTML = `
-    <a href="#free-mock" data-act="closemore">Free Step 1 mock</a><a href="#get-involved" data-act="closemore">Get involved</a><a href="#partners" data-act="closemore">Sell with us</a>
+    <a href="#lessons" data-act="closemore">Free video lessons</a><a href="#free-mock" data-act="closemore">Free Step 1 mock</a><a href="#get-involved" data-act="closemore">Get involved</a><a href="#partners" data-act="closemore">Sell with us</a>
     <a href="#search" data-act="closemore">Search</a><a href="#about" data-act="closemore">About and refunds</a><a href="#operator" data-act="closemore">Owner console</a>
     ${isStandalone() ? "" : `<div class="sheet-install ${focus === "install" ? "hl" : ""}"><b>Install the app</b><p class="muted">${how}</p>${installEvt ? `<button class="btn btn-gold" data-act="install">Install</button>` : ""}</div>`}`;
 }
